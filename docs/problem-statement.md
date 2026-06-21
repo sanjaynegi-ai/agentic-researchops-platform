@@ -1,733 +1,501 @@
-# Problem Statement: Agentic ResearchOps Platform
+# Production Problem Statement: Agentic ResearchOps Platform
 
-## 1. Document Purpose
+## 1. Document Control
 
-This document defines the problem that the **Agentic ResearchOps Platform** is intended to solve.
-
-It establishes a clear product boundary before implementation begins. It explains:
-
-- why the project exists;
-- who the target users are;
-- what pain points the platform addresses;
-- why a simple chatbot is not sufficient;
-- what outcomes the platform should support;
-- what is in scope and out of scope;
-- how success will be measured; and
-- what risks, constraints, and responsible-use principles must guide future phases.
-
-This document is a **problem definition and product boundary document**. It is not a claim that the described capabilities already exist. It provides the foundation for later requirements, solution design, implementation, testing, deployment, and operations.
+| Field | Value |
+| --- | --- |
+| Project | Agentic ResearchOps Platform |
+| Document type | Problem Statement |
+| Document status | Final draft for stakeholder review |
+| Intended audience | Business stakeholders, product owners, research leaders, engineering leaders, security/governance stakeholders, and implementation teams |
+| Purpose | Define the business problem, operating context, target users, scope boundaries, risks, and success criteria before solution design and implementation |
 
 ---
 
-## 2. Executive Problem Summary
+## 2. Executive Summary
 
-Organizations often need trustworthy research briefs to support business, technical, strategic, or operational decisions.
+Organizations regularly need research briefs to support business, technical, market, policy, and strategic decisions. These briefs must be more than polished summaries. They must be grounded in credible evidence, traceable to sources, clear about uncertainty, and reviewable before they influence decisions.
 
-Today, producing such briefs requires researchers to clarify the objective, define scope, search multiple sources, evaluate evidence, synthesize findings, cite references, expose uncertainty, and get the output reviewed before sharing.
+Today, this work is often handled manually or through unstructured LLM chat interactions. Manual research can be slow, inconsistent, difficult to audit, and dependent on individual analyst practices. Unstructured LLM chat can produce fast responses, but it often hides the research strategy, weakens evidence traceability, varies between runs, omits limitations, and provides limited visibility into quality, failures, cost, and approval boundaries.
 
-When this work is done manually, it can be slow and inconsistent. When it is handled through an unstructured LLM chat, the result may be fast but difficult to audit, review, reproduce, or operate safely.
+The core business problem is that current research workflows do not provide a reliable, repeatable, and auditable way to produce evidence-backed research briefs at the speed expected by modern teams.
 
-A simple chatbot response is not enough for serious research work because it may:
-
-- hide the research strategy;
-- disconnect claims from supporting evidence;
-- omit limitations and uncertainty;
-- vary significantly between runs;
-- skip structured quality review;
-- provide limited visibility into failures, cost, and timing; and
-- blur the boundary between preparing an output and taking external actions such as sending notifications.
-
-Therefore, the project will build an **Agentic ResearchOps Platform** that treats research as a structured, observable, reviewable workflow rather than a single prompt-and-response interaction.
-
-The purpose of the platform is not to replace expert judgment. Its purpose is to help researchers and reviewers produce more consistent, evidence-backed, traceable, and reviewable research briefs with better quality control and operational discipline.
+The proposed Agentic ResearchOps Platform will address this problem by treating research as a structured workflow. The platform will coordinate planning, evidence discovery, synthesis, critique, run tracking, and controlled notification preparation. The objective is not to replace expert judgment, but to help research teams produce more consistent, traceable, reviewable, and operationally safe research outputs.
 
 ---
 
-## 3. Background and Context
+## 3. Business Context
 
-Many organizations rely on research briefs for decision-making. These organizations may include:
+Research briefs are used by organizations to make or support decisions such as:
 
-- consulting teams;
-- product strategy groups;
-- market research teams;
-- technology leadership teams;
-- policy research units;
-- academic research teams;
-- AI centers of excellence; and
-- business transformation teams.
+- evaluating technology adoption;
+- understanding market trends;
+- comparing vendors or platforms;
+- assessing risks and opportunities;
+- preparing executive updates;
+- informing product strategy;
+- supporting transformation initiatives;
+- reviewing regulatory, policy, or operational developments.
 
-Stakeholders commonly ask questions such as:
+A high-quality research brief typically requires the analyst or research team to:
 
-- What are the latest trends in agentic AI platforms?
-- Should we use a multi-agent architecture for enterprise research?
-- What are the risks of adopting GenAI in customer support?
-- How are competitors using AI for knowledge work?
-- Should we deploy this AI workload on ECS, EKS, or another platform?
-- What evidence supports a specific recommendation?
-- Can we prepare a short executive brief with sources?
+- clarify the objective and intended audience;
+- define scope and exclusions;
+- search across multiple sources;
+- assess source credibility;
+- distinguish evidence from interpretation;
+- synthesize findings into a structured narrative;
+- cite references and preserve provenance;
+- identify uncertainty, limitations, and conflicting evidence;
+- review the output before sharing;
+- maintain accountability for the final recommendation.
 
-Although these questions may look simple, a trustworthy answer usually requires a multi-step research process.
-
-A good research brief is not just an answer. It is a **decision-support artifact** that should include evidence, context, limitations, and reviewability.
-
----
-
-## 4. Current Manual Research Workflow
-
-In the current manual workflow, a stakeholder gives a topic or question to a research analyst.
-
-The analyst typically performs the following steps:
-
-1. Clarifies the request.
-2. Identifies the target audience.
-3. Defines the expected depth and scope.
-4. Determines what sources should be used or avoided.
-5. Searches relevant sources.
-6. Reads articles, papers, reports, documentation, blogs, or PDFs.
-7. Filters credible and non-credible material.
-8. Extracts useful evidence.
-9. Compares multiple viewpoints.
-10. Separates evidence from interpretation.
-11. Organizes findings.
-12. Writes a structured brief.
-13. Adds references and limitations.
-14. Gets the brief reviewed.
-15. Shares the result with stakeholders.
-
-This workflow can take hours or days depending on the topic, required depth, and review expectations.
-
-The opportunity for AI is not only to make writing faster. The larger opportunity is to improve the full research workflow while preserving trust, traceability, reviewability, and safety.
+As the volume and urgency of research requests grow, organizations need a more scalable and controlled way to support this process without compromising quality, trust, or governance.
 
 ---
 
-## 5. Core Problem Statement
+## 4. Current-State Challenges
 
-Research teams need a reliable way to produce structured, evidence-backed research briefs faster and more consistently.
+The current state presents a combination of business, quality, operational, and governance challenges.
 
-However, the current process is slow, inconsistent, difficult to audit, and hard to operate safely when handled manually or through unstructured LLM chat.
+### 4.1 Slow and Inconsistent Research Execution
 
-A simple LLM answer is not sufficient because serious research requires more than text generation. It requires planning, source discovery, evidence handling, synthesis, critique, traceability, quality control, operational visibility, and human review.
+Research briefs can take hours or days depending on the topic, source availability, analyst experience, and review expectations. Different analysts may follow different approaches, producing outputs that vary in structure, depth, evidence quality, and completeness.
 
-The project therefore needs a workflow-oriented platform that can:
+### 4.2 Hidden Research Strategy
 
-- accept a research request;
-- make the research strategy explicit;
-- gather and preserve evidence with source metadata;
-- synthesize a structured research brief;
-- evaluate the brief against quality criteria;
-- expose limitations and uncertainty;
-- record run history and operational signals;
-- support safe, explicit notification preparation; and
-- keep business logic testable, observable, and replaceable.
+In unstructured workflows, it is often unclear what sub-questions were explored, which sources were considered, what assumptions were made, or why certain information was included or excluded. This makes review and accountability difficult.
 
----
+### 4.3 Weak Evidence Traceability
 
-## 6. Why a Simple Chatbot Is Not Enough
+Important claims in a brief may not be clearly linked to supporting sources. Reviewers may struggle to determine whether a statement is directly supported by evidence, inferred by the analyst, or generated by the model.
 
-A chatbot is conversation-oriented. It is useful for brainstorming, drafting, rewriting, summarizing, and answering general questions.
+### 4.4 Variable Output Quality
 
-A production research platform must be workflow-oriented. It must manage the research process, not only generate the final response.
+LLM-generated outputs can vary significantly between runs. Without structured output expectations and quality controls, briefs may omit required sections, overstate conclusions, or fail to include risks and limitations.
 
-| Chatbot Limitation | Production Research Need |
-|---|---|
-| Produces a quick answer | Produces a structured research brief |
-| Research strategy is hidden | Strategy is explicit and reviewable |
-| Evidence may be unclear | Evidence is captured with metadata |
-| Claims may not be traceable | Claims can be linked to sources or flagged as inference |
-| Output can vary between runs | Output follows defined structure and evaluation criteria |
-| Limitations may be omitted | Limitations and uncertainty are required sections |
-| Review may be subjective or skipped | Critique and quality gates are included |
-| Failures are difficult to diagnose | Run state, errors, timing, and stage outputs are recorded |
-| Cost may be invisible | Usage and cost signals are tracked when available |
-| Sharing boundaries may be unclear | External actions require explicit approval |
+### 4.5 Limited Visibility Into Uncertainty
 
-The platform is not being designed as an agentic system because agents are trendy. It uses agentic roles because the research workflow naturally contains multiple responsibilities: strategy, discovery, synthesis, critique, notification preparation, and orchestration.
+Research outputs often emphasize findings but underrepresent gaps, caveats, conflicting evidence, and unanswered questions. This can create false confidence in the final brief.
+
+### 4.6 Subjective or Inconsistent Review
+
+Quality review can depend heavily on the reviewer, available time, and team norms. In high-pressure situations, review may be rushed or skipped, increasing the risk of unsupported or incomplete outputs being shared.
+
+### 4.7 Poor Operational Diagnosability
+
+When a research output is poor, it may be difficult to identify whether the issue came from the original request, planning, source discovery, synthesis, review, provider failure, timeout, cost limit, or system error.
+
+### 4.8 Unsafe External Actions
+
+Sharing a research brief or notifying stakeholders is an external action. Without clear approval boundaries, there is a risk of sending incomplete, sensitive, unsupported, or unreviewed content to unintended recipients.
+
+### 4.9 Limited Cost and Usage Visibility
+
+AI-enabled research workflows may use model calls, search APIs, storage, embedding services, orchestration, and infrastructure. Without usage and cost visibility, teams may struggle to forecast, control, and justify operational spend.
 
 ---
 
-## 7. Key Pain Points
+## 5. Formal Problem Statement
 
-### 7.1 Hidden Research Strategy
+The organization needs a structured, governed, and observable way to produce evidence-backed research briefs for decision support.
 
-In an unstructured chat interaction, the final answer is visible but the reasoning process and research strategy are often hidden.
+Current manual and unstructured LLM-assisted approaches are slow, inconsistent, difficult to audit, and hard to operate safely. They do not reliably expose the research strategy, preserve evidence provenance, connect claims to sources, identify limitations, apply consistent quality review, diagnose failures, control external actions, or track operational cost.
 
-Reviewers may not know:
+This creates risk for business stakeholders and reviewers who depend on research outputs to make informed decisions. The organization needs a platform that can support research as a managed workflow, with explicit stages for planning, evidence collection, synthesis, critique, tracking, and controlled sharing.
 
-- what sub-questions were considered;
-- what sources were preferred or ignored;
-- what assumptions were made;
-- what boundaries were applied;
-- whether conflicting viewpoints were considered; or
-- whether the evidence coverage was sufficient.
-
-This reduces trust and makes review difficult.
-
-### 7.2 Weak Traceability Between Claims and Evidence
-
-A trustworthy research brief should allow reviewers to understand which evidence supports which findings.
-
-Without traceability, decision-makers may rely on unsupported or weakly supported statements.
-
-The platform must preserve source metadata and make it easier to distinguish:
-
-- evidence;
-- model-generated interpretation;
-- assumptions;
-- limitations; and
-- open questions.
-
-### 7.3 Inconsistent Output Quality
-
-LLM outputs can vary across runs. Structure, sources, tone, depth, and conclusions may change.
-
-For production use, users need consistent research briefs with predictable sections such as:
-
-- objective;
-- scope;
-- executive summary;
-- key findings;
-- supporting evidence;
-- risks;
-- limitations;
-- next steps; and
-- references.
-
-### 7.4 Missing Limitations and Uncertainty
-
-Weak research briefs often state what was found but fail to explain what could not be confirmed.
-
-The platform must make uncertainty visible by capturing:
-
-- missing information;
-- weak sources;
-- conflicting evidence;
-- unsupported assumptions;
-- areas not researched; and
-- recommendations for further investigation.
-
-### 7.5 Subjective or Skipped Quality Review
-
-Manual review can vary by reviewer and may be skipped under time pressure.
-
-The platform should include explicit quality checks, such as:
-
-- required sections are present;
-- evidence metadata exists;
-- unsupported claims are flagged;
-- limitations are included;
-- the recommendation is justified; and
-- the brief is safe for review or sharing.
-
-The critic stage does not guarantee truth, but it improves structure, completeness, and review discipline.
-
-### 7.6 Poor Failure Diagnosis
-
-When a simple chat output is poor, it can be difficult to know why.
-
-Possible causes include:
-
-- unclear input;
-- poor strategy;
-- weak source discovery;
-- missing evidence;
-- poor synthesis;
-- absent critique;
-- provider timeout;
-- tool failure;
-- cost limit breach; or
-- prompt or configuration issue.
-
-The platform must record enough intermediate state to diagnose failures.
-
-### 7.7 Unsafe Sharing Without Approval Boundaries
-
-Research outputs may be shared with stakeholders, but automatic sharing can create risk.
-
-The platform must separate:
-
-- generating a brief;
-- preparing a notification;
-- reviewing the notification; and
-- sending the notification.
-
-Notification delivery should remain disabled by default unless a later phase configures and authorizes a provider.
-
-### 7.8 Limited Cost Visibility
-
-AI research workflows may call LLMs, search APIs, embedding services, storage systems, or cloud infrastructure.
-
-Without cost tracking, spend can grow unexpectedly through repeated calls, retries, long prompts, inefficient model use, or unnecessary infrastructure.
-
-The platform should capture usage and cost estimates when providers return them.
+The platform must improve consistency, traceability, reviewability, and operational control while keeping expert human judgment and approval as part of the decision process.
 
 ---
 
-## 8. Target Users
+## 6. Desired Business Outcome
 
-### 8.1 Primary Users
+The desired outcome is a production-ready ResearchOps capability that enables teams to generate structured research briefs with:
 
-#### Research Analyst
+- clearer research intent and scope;
+- explicit research strategy;
+- evidence captured with source metadata;
+- claims that can be reviewed against supporting evidence;
+- consistent output structure;
+- visible limitations and uncertainty;
+- quality checks before acceptance;
+- run history for auditability and diagnostics;
+- controlled approval boundaries for notifications or sharing;
+- operational visibility into status, timing, errors, usage, and cost.
 
-Needs to produce a concise, structured research brief with visible evidence, limitations, and next steps.
-
-#### Research Lead or Reviewer
-
-Needs to inspect the strategy, source coverage, evidence quality, critique feedback, and readiness of the brief before accepting or sharing it.
-
-#### Learner
-
-Needs to understand how a production-style GenAI system moves from problem framing to requirements, design, implementation, testing, deployment, observability, and governance.
-
-### 8.2 Supporting Users
-
-#### Platform Engineer
-
-Needs to deploy, operate, monitor, secure, and troubleshoot the service while managing secrets, costs, failures, and provider integrations.
-
-#### Instructor or Mentor
-
-Needs to demonstrate engineering trade-offs and assess whether learners can explain, extend, and operate the system safely.
+The intended business impact is faster first-draft research, reduced manual effort, more consistent deliverables, stronger review confidence, improved auditability, and safer operation of AI-assisted research workflows.
 
 ---
 
-## 9. User Needs
+## 7. Target Users and Stakeholders
+
+### 7.1 Primary Users
+
+| User group | Needs |
+| --- | --- |
+| Research analysts | Submit research requests, receive structured briefs, inspect sources, understand limitations, and reduce manual effort in first-draft research |
+| Research leads and reviewers | Review strategy, evidence coverage, synthesis quality, critique results, limitations, and readiness for stakeholder use |
+| Business stakeholders | Receive concise, decision-oriented briefs that clearly communicate findings, evidence, risks, and next steps |
+
+### 7.2 Supporting Stakeholders
+
+| Stakeholder group | Needs |
+| --- | --- |
+| Product owners | Define priorities, acceptance criteria, user journeys, and business value measures |
+| Engineering teams | Build and operate modular workflow services, integrations, APIs, data stores, and observability |
+| Security and governance teams | Ensure safe handling of secrets, sensitive inputs, source data, permissions, auditability, and external actions |
+| Operations and platform teams | Monitor reliability, latency, cost, provider usage, incidents, and deployment health |
+| Legal, risk, or compliance stakeholders | Review responsible-use boundaries, source usage, privacy, retention, and suitability for regulated or high-impact contexts |
+
+---
+
+## 8. User Needs
 
 The platform should help users answer the following questions:
 
-1. What exactly are we researching?
-2. Who is the intended audience?
-3. What is in scope and out of scope?
-4. What strategy will be used to investigate the topic?
-5. Which sources and evidence informed the findings?
-6. What claims are supported by evidence?
-7. Where is the evidence incomplete, weak, or conflicting?
-8. Does the brief meet an explicit quality threshold?
-9. What failed, if anything?
-10. How long did each stage take?
-11. What did the run approximately cost, when cost data is available?
-12. Can the result be safely prepared for sharing without exposing secrets or sending messages during tests?
+1. What exactly is being researched, for whom, and within what scope?
+2. What research strategy will be used?
+3. Which sources and evidence informed the findings?
+4. Which claims are supported by evidence, and where is the evidence incomplete or conflicting?
+5. Does the brief meet defined quality expectations?
+6. What limitations, risks, and open questions remain?
+7. What happened during the run, which stage succeeded or failed, and why?
+8. How long did each stage take, and what usage or cost signals are available?
+9. Is the output approved and safe to share?
+10. Can notifications or external actions be controlled through explicit approval boundaries?
 
 ---
 
-## 10. Product Hypothesis
+## 9. Product Hypothesis
 
-If a research request is decomposed into specialized workflow stages with structured inputs and outputs, then researchers and reviewers can produce more consistent briefs, inspect how conclusions were reached, identify quality gaps earlier, and operate the system more safely than with a single opaque prompt.
+If research requests are decomposed into structured workflow stages with clear responsibilities, typed inputs and outputs, evidence provenance, quality review, run tracking, and approval boundaries, then research teams can produce more consistent, traceable, reviewable, and operationally safe research briefs than they can through manual workflows or unstructured LLM chat alone.
 
-This hypothesis will be tested in later phases through:
+This hypothesis can be evaluated through:
 
-- deterministic software tests;
-- output quality gates;
-- structured run history;
-- evaluation fixtures;
-- error handling tests;
-- observability events;
-- timing measurements; and
-- available usage and cost signals.
-
-The hypothesis does not claim that AI-generated research will always be factually correct. Factual quality still requires evidence inspection and human judgment.
-
----
-
-## 11. Proposed Product
-
-The proposed product is the **Agentic ResearchOps Platform**.
-
-The platform will accept a research request and coordinate specialized roles that map to real responsibilities in the research process.
-
-### 11.1 Strategy Agent
-
-Turns the research request into a clear research plan.
-
-Responsibilities include:
-
-- clarifying the research objective;
-- identifying key questions;
-- defining source preferences;
-- setting coverage goals;
-- capturing constraints; and
-- making boundaries explicit.
-
-### 11.2 Discovery Agent
-
-Gathers and summarizes relevant evidence.
-
-Responsibilities include:
-
-- finding relevant sources;
-- extracting useful evidence;
-- preserving source metadata;
-- identifying relevance to the research objective; and
-- making evidence available for synthesis.
-
-### 11.3 Synthesis Agent
-
-Converts evidence into a structured research brief.
-
-Responsibilities include:
-
-- producing an executive summary;
-- organizing findings;
-- connecting evidence to conclusions;
-- identifying risks and limitations;
-- listing open questions; and
-- recommending next steps.
-
-### 11.4 Critic Agent
-
-Evaluates the brief against explicit quality criteria.
-
-Responsibilities include:
-
-- scoring or assessing quality;
-- identifying missing sections;
-- flagging unsupported claims;
-- highlighting weak evidence;
-- checking for limitations;
-- suggesting improvements; and
-- recommending pass, revise, or reject.
-
-### 11.5 Notification Agent
-
-Prepares an optional notification after successful completion and explicit user selection.
-
-Responsibilities include:
-
-- preparing a stakeholder-facing message;
-- avoiding automatic delivery by default;
-- preserving approval boundaries; and
-- supporting mocked behavior in tests.
-
-### 11.6 Workflow Service
-
-Coordinates the full process.
-
-Responsibilities include:
-
-- creating a tracked run;
-- managing workflow state;
-- calling each role in order;
-- passing structured inputs and outputs;
-- applying quality gates;
-- handling errors;
-- recording timing;
-- emitting structured events; and
-- preserving run history.
-
-FastAPI and Gradio may expose the workflow in later phases, but business rules should remain in the workflow service layer rather than being scattered across API or UI code.
+- consistency of generated brief structure;
+- completeness of required sections;
+- evidence metadata coverage;
+- quality gate pass/fail behavior;
+- reviewer feedback;
+- reduction in manual first-draft effort;
+- run completion and failure rates;
+- operational metrics such as latency, usage, and cost;
+- incident and escalation patterns.
 
 ---
 
-## 12. Intended Workflow
+## 10. Proposed Product Capability
 
-The intended workflow is:
+The proposed product is an Agentic ResearchOps Platform that accepts a research request and coordinates a managed workflow to produce a structured, reviewable research brief.
 
-1. User submits a research topic, objective, and optional constraints.
-2. Platform validates the request.
-3. Platform creates a tracked run.
-4. Strategy Agent defines questions, source preferences, and coverage goals.
-5. Discovery Agent collects evidence and records source metadata.
-6. Synthesis Agent produces a structured research brief.
-7. Critic Agent evaluates the brief against quality criteria.
-8. Workflow service applies quality gates.
-9. Run is completed, rejected, or marked failed.
-10. After successful completion, a user may explicitly request notification preparation.
+At a capability level, the platform should:
+
+- accept a research topic, objective, audience, and constraints;
+- validate the request and create a tracked run;
+- generate a research plan and search strategy;
+- collect evidence and preserve source metadata;
+- synthesize findings into a structured brief;
+- critique the brief against explicit quality criteria;
+- identify limitations, unsupported claims, and gaps;
+- determine whether the output passes quality expectations;
+- record run status, timing, errors, and operational signals;
+- prepare notifications only after explicit user action and approval;
+- support auditability, observability, and cost awareness.
+
+The platform should be designed as a workflow-oriented product, not as a single prompt wrapper.
+
+---
+
+## 11. Core Workflow Responsibilities
+
+The platform should separate the research process into clear functional responsibilities.
+
+### 11.1 Request Intake and Validation
+
+Purpose:
+
+- Capture topic, objective, audience, constraints, and expected output needs.
+- Validate that the request has enough information to start.
+- Reject or request clarification for invalid, unsafe, or unsupported requests.
+
+### 11.2 Research Planning
+
+Purpose:
+
+- Convert the request into a research plan.
+- Define key questions, search approach, source preferences, scope boundaries, and coverage goals.
+- Make the strategy visible for downstream review.
+
+### 11.3 Evidence Discovery
+
+Purpose:
+
+- Gather relevant information from approved or configured sources.
+- Preserve source metadata such as title, publisher, author, URL, publication date, retrieval date, and evidence excerpts where available.
+- Identify source relevance and credibility signals.
+
+### 11.4 Synthesis
+
+Purpose:
+
+- Convert evidence into a structured research brief.
+- Distinguish evidence-supported findings from interpretation.
+- Include executive summary, key findings, risks, limitations, open questions, and recommended next steps.
+
+### 11.5 Quality Critique
+
+Purpose:
+
+- Evaluate the brief against defined quality criteria.
+- Identify missing sections, unsupported claims, weak evidence, unclear reasoning, and missing limitations.
+- Produce a quality score or pass/fail recommendation where appropriate.
+
+### 11.6 Run Tracking and Observability
+
+Purpose:
+
+- Maintain run state and stage-level status.
+- Record inputs, outputs, errors, timing, usage, and quality signals.
+- Enable diagnostics, audit review, and operational monitoring.
+
+### 11.7 Controlled Notification Preparation
+
+Purpose:
+
+- Prepare a stakeholder notification only after successful completion and explicit user request.
+- Ensure message preparation is separate from message delivery.
+- Prevent automatic or accidental external actions.
+
+---
+
+## 12. Expected Workflow
+
+The expected workflow is:
+
+1. User submits a research request with topic, objective, audience, and optional constraints.
+2. Platform validates the request and creates a unique run.
+3. Research planning produces a structured strategy.
+4. Evidence discovery gathers relevant information and records source metadata.
+5. Synthesis produces a structured research brief.
+6. Quality critique evaluates the brief against defined criteria.
+7. Workflow service applies quality gates.
+8. Run is marked as completed, rejected, or failed.
+9. User reviews the output, evidence, limitations, and critique.
+10. If approved, user may request notification preparation or downstream handoff.
 
 ---
 
 ## 13. Workflow Outcome States
 
-The workflow should not assume that every run succeeds.
+| Outcome state | Meaning |
+| --- | --- |
+| Completed | The workflow finished and the output passed required quality checks |
+| Rejected | The workflow completed technically, but the output failed one or more quality gates |
+| Failed | The workflow could not complete because of a diagnosable system, provider, validation, timeout, or unexpected error |
+| Cancelled | The user or system intentionally stopped the run before completion |
+| Pending review | The output is ready for human review but has not yet been approved for sharing |
 
-| State | Meaning |
-|---|---|
-| Completed | The workflow finished and passed required checks. |
-| Rejected | The workflow completed but the output failed a quality gate. |
-| Failed | The workflow encountered a diagnosable execution error. |
-
-The distinction between `Rejected` and `Failed` is important:
-
-- `Rejected` means the system ran but the output did not meet quality expectations.
-- `Failed` means the system could not complete the workflow because of an execution or provider issue.
+Rejected and failed states must be treated differently. A rejected run indicates output quality did not meet expectations. A failed run indicates a technical or operational problem prevented successful completion.
 
 ---
 
-## 14. Goals
+## 14. In Scope
 
-The platform should:
+The problem scope includes the need for:
 
-- produce structured, reviewable research briefs instead of free-form chat responses;
-- preserve strategy, evidence, brief, critique, status, timing, and relevant operational signals for each run;
-- make agent boundaries clear enough to test and replace independently;
-- keep paid and external calls behind interfaces so default tests can run offline;
-- teach the difference between software correctness and AI-output quality;
-- support a simple local development experience before adding cloud complexity;
-- provide a credible path from local execution to containerized deployment, ECS Fargate, and later EKS;
-- apply least privilege, managed secrets, structured observability, and cost controls; and
-- demonstrate responsible GenAI engineering practices.
+- structured research request intake;
+- workflow orchestration across planning, discovery, synthesis, critique, and notification preparation;
+- source metadata capture and evidence traceability;
+- structured research brief generation;
+- quality evaluation and quality gates;
+- run history and workflow state tracking;
+- structured errors and failure diagnostics;
+- observability for timing, status, errors, usage, and cost signals;
+- secure configuration and secret handling;
+- explicit approval boundaries for external actions;
+- offline or mocked testing paths for external providers;
+- production-ready architecture planning for reliability, maintainability, auditability, and controlled operation.
 
 ---
 
-## 15. Non-Goals
+## 15. Out of Scope
 
 The platform is not intended to:
 
 - guarantee that generated content is factually correct;
-- replace expert review for medical, legal, financial, safety-critical, or other high-impact decisions;
-- crawl the entire public web;
-- bypass source access restrictions;
-- autonomously publish research;
-- contact recipients without explicit request and configured delivery path;
-- reproduce third-party course projects, prompts, naming, or architecture;
-- provide multi-tenant billing in the initial course scope;
-- provide enterprise identity in the initial course scope;
-- become a complete knowledge management suite;
-- implement cloud infrastructure before the corresponding roadmap phase; or
-- treat Kubernetes as automatically superior to a simpler ECS deployment.
+- replace expert review or accountability;
+- make autonomous business, legal, medical, financial, safety-critical, or high-impact decisions;
+- crawl the entire public web without boundaries;
+- bypass source access restrictions, paywalls, copyright, or licensing constraints;
+- automatically publish, email, message, or otherwise contact recipients without explicit approval and configured delivery controls;
+- operate without human review for sensitive or high-impact research outputs;
+- provide enterprise-wide knowledge management, document lifecycle management, or collaboration tooling in the initial scope;
+- provide multi-tenant billing, advanced enterprise identity, or full customer account management unless separately defined;
+- optimize for any single infrastructure platform or technology choice before requirements and design are approved.
 
 ---
 
-## 16. Scope Boundaries
+## 16. Assumptions
 
-### 16.1 In Scope Over the Full Roadmap
+The problem statement assumes that:
 
-- typed research requests and outputs;
-- coordinated strategy, discovery, synthesis, critique, and notification roles;
-- run tracking and quality evaluation;
-- FastAPI endpoints;
-- optional Gradio interface;
-- local execution;
-- containerized execution;
-- ECS Fargate deployment path;
-- EKS deployment path;
-- automated tests;
-- deterministic output evaluations;
-- GitHub Actions;
-- Terraform;
-- managed AWS secrets;
-- CloudWatch observability;
-- operational documentation;
-- cost controls; and
-- production hardening.
-
-### 16.2 In Scope for the Current Documentation Phase
-
-- problem definition;
-- verifiable requirements;
-- architecture and workflow design;
-- future local, ECS, EKS, and CI/CD deployment views.
-
-### 16.3 Out of Scope for the Current Documentation Phase
-
-- Python business logic;
-- domain model implementation;
-- OpenAI Agents SDK calls;
-- FastAPI routes;
-- Gradio components;
-- Dockerfiles;
-- GitHub Actions workflows;
-- Terraform resources;
-- AWS infrastructure; and
-- Kubernetes manifests.
+- research teams have recurring demand for structured research briefs;
+- stakeholders value faster first drafts but require evidence and reviewability;
+- source credibility, provenance, and limitations are important to acceptance;
+- human review remains required before decision-making or external sharing;
+- the platform will integrate with external model and search providers in later design phases;
+- external providers must be replaceable, mockable, and observable;
+- sensitive inputs, secrets, and source content require governed handling;
+- cost and usage visibility are necessary for operational control.
 
 ---
 
-## 17. Success Measures
+## 17. Constraints
 
-Later phases should make the following measures observable and testable.
+The solution must respect the following constraints:
 
-| Area | Measure | Initial Target |
-|---|---|---|
-| Completion | Valid requests reach a terminal run state | 100% in deterministic integration tests |
-| Structure | Briefs contain all required sections | 100% in evaluation fixtures |
-| Quality | Weak briefs are rejected by the quality gate | 100% for defined negative fixtures |
-| Traceability | Evidence items carry source metadata | 100% of accepted evidence |
-| Reliability | Unhandled exceptions are returned as structured failures | 0 in tested paths |
-| Test Safety | Default test suite makes paid or outbound calls | 0 calls |
+- The platform must preserve a clear boundary between generated content and approved content.
+- External actions must require explicit user approval.
+- Secrets must not be embedded in source code or logs.
+- Default tests should not depend on paid or outbound external calls.
+- Provider integrations should be abstracted to allow replacement or mocking.
+- Run history and observability must support diagnostics and audit review.
+- Sensitive data must be minimized, protected, and handled according to organizational policy.
+- The system must distinguish technical failure from quality rejection.
+- The platform must remain maintainable and extensible as research workflows evolve.
+
+---
+
+## 18. Success Measures
+
+| Area | Measure | Initial target |
+| --- | --- | --- |
+| Workflow completion | Valid requests reach a terminal run state | 100% in deterministic integration tests |
+| Output structure | Accepted briefs contain required sections | 100% in evaluation fixtures |
+| Evidence traceability | Accepted evidence items include source metadata | 100% of accepted evidence |
+| Quality control | Known weak outputs are rejected by quality gates | 100% for defined negative fixtures |
+| Failure handling | Workflow errors return structured, diagnosable failures | 100% of tested failure paths |
+| Reviewability | Briefs expose findings, evidence, limitations, and critique | 100% of accepted outputs |
+| Test safety | Default automated tests make no paid or outbound calls | 0 paid or outbound calls |
 | Security | Secrets committed to source control | 0 secrets |
-| Operations | Run events carry correlation fields when available | 100% of workflow events |
-| Cost | Runs record available token and cost estimates | 100% when provider usage is returned |
+| Observability | Workflow events include run and stage identifiers | 100% of workflow events |
+| Cost visibility | Runs capture available usage and cost signals | 100% when provider data is available |
+| Approval control | External notification delivery occurs without explicit approval | 0 occurrences |
 
-These measures are engineering and evaluation targets. They are not guarantees that generated research is always factually perfect.
-
----
-
-## 18. Assumptions
-
-The following assumptions guide the problem definition:
-
-- Users want research briefs that are faster to produce but still reviewable.
-- Human review remains necessary for important decisions.
-- Evidence metadata is required for trust and auditability.
-- The system should be local-first before introducing cloud deployment.
-- External providers should be replaceable or mockable.
-- Default tests should not require paid credentials.
-- The project is also intended as a learning journey for production-style GenAI engineering.
-- The platform should prioritize clarity, testability, and operational discipline over premature infrastructure complexity.
+These success measures evaluate workflow quality, operational discipline, and reviewability. They do not guarantee that every generated conclusion is factually correct or business-appropriate. Final accountability remains with qualified human reviewers.
 
 ---
 
-## 19. Constraints
+## 19. Principal Risks and Mitigations
 
-The project must follow these constraints:
-
-- The system must remain understandable to learners at every phase.
-- Local development and default tests must not require paid credentials.
-- External providers must be replaceable or mockable.
-- Secrets must come from environment variables locally.
-- Secrets must come from AWS-managed stores in cloud deployments.
-- Each roadmap phase must leave the repository runnable.
-- Business logic should remain separate from UI and API layers.
-- The architecture should avoid premature complexity.
-- The platform must not take external actions without explicit approval boundaries.
-
----
-
-## 20. Principal Risks and Planned Responses
-
-| Risk | Consequence | Planned Response |
-|---|---|---|
-| Unsupported or fabricated claims | Misleading brief | Preserve evidence metadata, critique output, limitations, and human review |
-| Low-quality sources | Weak conclusions | Define source selection criteria and expose provenance |
-| Prompt injection in sources | Manipulated workflow | Treat source content as untrusted data and restrict tools and instructions |
-| Partial provider failure | Incomplete or stuck run | Use explicit states, timeouts, retries, and structured errors |
-| Sensitive input leakage | Privacy or security incident | Apply data minimization, redaction, access control, and managed secrets |
-| Accidental notification | Unwanted outbound message | Require explicit notify action, disabled-by-default delivery, and mocked tests |
-| Unbounded model or search use | Unexpected spend | Use limits, budgets, usage metrics, and fail-fast quality checks |
-| Premature infrastructure complexity | Reduced learning value | Start local-first, then move to ECS, then EKS only when justified |
-| Over-trust in AI output | Poor decisions | Position briefs as decision-support artifacts and require human review |
-| Poor testability | Fragile implementation | Use typed interfaces, deterministic fixtures, mocks, and quality gates |
+| Risk | Potential impact | Mitigation approach |
+| --- | --- | --- |
+| Unsupported or fabricated claims | Misleading research output | Preserve evidence metadata, identify unsupported claims, include limitations, require human review |
+| Low-quality or biased sources | Weak or skewed conclusions | Define source selection criteria, expose provenance, include source quality signals |
+| Prompt injection or malicious source content | Manipulated workflow or unsafe output | Treat retrieved content as untrusted, restrict tool authority, separate source text from system instructions |
+| Incomplete evidence coverage | Overconfident or incomplete brief | Include coverage goals, limitations, open questions, and quality critique |
+| Provider failure or timeout | Incomplete or failed run | Use explicit workflow states, retries, timeouts, structured errors, and fallback behavior where appropriate |
+| Sensitive data exposure | Privacy, security, or compliance incident | Apply data minimization, redaction, access controls, secret management, and logging controls |
+| Accidental notification or sharing | Unauthorized external communication | Separate preparation from delivery, require explicit approval, disable delivery by default until configured |
+| Uncontrolled usage or cost | Budget overruns | Track usage, set limits, monitor cost signals, apply budgets and fail-fast controls |
+| Overreliance on generated content | Poor decisions or accountability gaps | Position outputs as decision-support artifacts and require qualified review |
+| Scope creep | Delayed delivery and increased complexity | Maintain clear goals, non-goals, and phased acceptance criteria |
 
 ---
 
-## 21. Responsible-Use Position
+## 20. Responsible Use and Governance Position
 
-Generated briefs are decision-support artifacts. They are not final truth.
+The platform will produce decision-support artifacts, not final truth.
 
-The platform must:
+All generated briefs must:
 
-- distinguish sourced evidence from model-generated interpretation;
-- expose limitations and uncertainty;
-- make review easy;
-- respect source access rules;
-- respect copyright and licensing constraints;
-- protect sensitive information;
-- follow appropriate retention and privacy policies;
-- avoid unsafe autonomous external actions; and
-- require qualified human oversight for high-impact domains.
+- distinguish sourced evidence from interpretation;
+- expose uncertainty, limitations, and open questions;
+- preserve source references where available;
+- support human review before use in decisions;
+- avoid autonomous external actions without approval;
+- respect privacy, source access rules, copyright, and retention policies;
+- follow organizational security and compliance requirements.
 
-The system assists judgment. It does not replace accountability.
+The platform must not be used as the sole decision-maker for legal, medical, financial, employment, safety-critical, regulatory, or other high-impact decisions without appropriate qualified human oversight and domain-specific governance.
 
 ---
 
-## 22. Business Value
+## 21. Business Value
 
-The business value of the platform includes:
+The expected business value includes:
 
-- faster creation of research briefs;
-- reduced manual effort in first-draft research;
-- more consistent report structure;
-- better source traceability;
-- easier review for research leads;
-- earlier detection of weak outputs;
-- better auditability;
-- safer sharing through explicit approval boundaries;
-- improved visibility into cost and failures; and
-- a reusable workflow for future research use cases.
-
----
-
-## 23. Technical Value
-
-The technical value of the platform includes:
-
-- demonstrating agent orchestration;
-- teaching typed inputs and outputs;
-- teaching workflow state management;
-- teaching interface-driven design;
-- separating business logic from API and UI layers;
-- supporting deterministic software testing;
-- supporting AI-output evaluation;
-- teaching observability and structured events;
-- enabling cost tracking;
-- supporting secure configuration and secrets management;
-- supporting local-first development;
-- supporting containerization;
-- enabling CI/CD; and
-- showing a realistic path from local execution to ECS Fargate and later EKS.
+- faster creation of first-draft research briefs;
+- reduced manual effort in searching, organizing, and drafting;
+- more consistent research deliverables;
+- improved evidence traceability;
+- better review efficiency for research leads;
+- earlier detection of weak or incomplete outputs;
+- improved auditability of research runs;
+- safer stakeholder communication through approval boundaries;
+- better visibility into operational cost and failure patterns;
+- reusable foundation for future AI-assisted research workflows.
 
 ---
 
-## 24. Best-Practice Design Implications
+## 22. Technical Value
 
-The problem statement implies the following design principles for later phases:
+The expected technical value includes:
 
-1. **Workflow-first design**  
-   The system should model research as a sequence of explicit stages rather than a single prompt.
-
-2. **Typed contracts**  
-   Inputs and outputs should be structured so they can be validated, tested, stored, and reviewed.
-
-3. **Separation of responsibilities**  
-   Strategy, discovery, synthesis, critique, notification, and orchestration should remain separate enough to test and replace.
-
-4. **Evidence grounding**  
-   Findings should preserve source metadata and clearly distinguish evidence from interpretation.
-
-5. **Human-in-the-loop review**  
-   The system should support human review rather than bypass it.
-
-6. **Observable execution**  
-   Runs should expose status, stage outputs, errors, timing, and usage signals where available.
-
-7. **Offline-safe testing**  
-   Tests should run without paid API calls or real outbound notifications by default.
-
-8. **Secure configuration**  
-   Secrets should never be hardcoded or committed to source control.
-
-9. **Cost awareness**  
-   Model, search, storage, and cloud usage should be monitored and controlled.
-
-10. **Phased delivery**  
-   The project should progress from documentation to domain models, local workflow, APIs, UI, containerization, cloud deployment, and operations.
+- modular workflow design with replaceable components;
+- clear separation between workflow logic, provider integrations, API surfaces, and user interfaces;
+- typed inputs and outputs for safer orchestration;
+- deterministic testing paths for business logic;
+- quality evaluation fixtures for AI-generated outputs;
+- structured observability for run-level and stage-level diagnostics;
+- secure configuration and secret management practices;
+- usage and cost tracking for operational governance;
+- extensibility for future deployment, scaling, and integration requirements.
 
 ---
 
-## 25. Final Frozen Problem Statement
+## 23. Problem Boundaries
 
-Organizations often need trustworthy research briefs for business, technical, or strategic decisions.
+This document defines the problem and product boundary. It does not prescribe final implementation details such as:
 
-Today, producing such briefs requires researchers to clarify the objective, search multiple sources, evaluate evidence, synthesize findings, cite references, expose uncertainty, and get the output reviewed before sharing.
+- the specific model provider;
+- the final agent framework;
+- the exact API design;
+- the user interface technology;
+- the persistence layer;
+- the cloud deployment architecture;
+- the notification provider;
+- the final evaluation framework.
 
-This process is slow, inconsistent, difficult to audit, and hard to operate safely when handled manually or through unstructured LLM chat.
-
-A simple LLM answer is not sufficient because it may hide the research strategy, disconnect claims from sources, omit limitations, vary between runs, and provide little visibility into failures, quality, cost, or approval boundaries.
-
-Therefore, we will build an **Agentic ResearchOps Platform** that treats research as a structured workflow.
-
-The platform will:
-
-- accept a research request;
-- create a tracked run;
-- generate a research strategy;
-- gather evidence with source metadata;
-- synthesize a structured research brief;
-- critique the brief against explicit quality criteria;
-- preserve run history, timing, status, and operational signals; and
-- support safe, explicit notification preparation.
-
-The system will be designed to be:
-
-- local-first;
-- testable offline by default;
-- observable;
-- replaceable at component boundaries;
-- secure in handling secrets;
-- cost-aware; and
-- suitable for future production deployment.
-
-The purpose is not to replace expert judgment.
-
-The purpose is to help researchers and reviewers produce more consistent, evidence-backed, reviewable research briefs with better traceability, quality control, and operational discipline.
+Those decisions should be made during requirements, architecture, and solution design, using this problem statement as the guiding business and operational contract.
 
 ---
+
+## 24. Final Approved Problem Statement
+
+Organizations need trustworthy research briefs to support business, technical, and strategic decisions. Producing these briefs requires objective clarification, source discovery, evidence evaluation, synthesis, citation, limitation disclosure, and review.
+
+Current manual and unstructured LLM-assisted approaches are too slow, inconsistent, difficult to audit, and hard to operate safely. They often hide the research strategy, weaken the connection between claims and evidence, omit uncertainty, vary between runs, and provide limited visibility into quality, failures, cost, and approval boundaries.
+
+The Agentic ResearchOps Platform will address this problem by treating research as a structured, observable, and reviewable workflow. It will support request intake, research planning, evidence discovery, synthesis, critique, run tracking, and controlled notification preparation.
+
+The goal is to help research teams produce more consistent, evidence-backed, traceable, and reviewable briefs while preserving human accountability, governance, and operational control.
+
+---
+
+## 25. Next Step
+
+After this problem statement is reviewed and approved, the next phase should convert it into a requirements document covering:
+
+- functional requirements;
+- non-functional requirements;
+- user stories;
+- input and output schemas;
+- workflow states;
+- validation rules;
+- evidence and citation expectations;
+- quality evaluation criteria;
+- observability requirements;
+- security and governance requirements;
+- cost tracking requirements;
+- acceptance criteria.
